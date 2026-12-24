@@ -116,6 +116,6 @@ class CheckoutPage:
         self.driver.find_element(*self.postal_code).send_keys(zip_code)
         self.driver.find_element(*self.continue_button).click()
     def get_total_text(self) -> str: 
-            """ Возвращает текст итоговой стоимости со страницы. :return: str — текст итоговой суммы. """ 
-element = self.wait.until(EC.visibility_of_element_located(self.total_label)) 
-return element.text
+        """ Возвращает текст итоговой стоимости со страницы. :return: str — текст итоговой суммы. """ 
+        element = self.wait.until(EC.visibility_of_element_located(self.total_label)) 
+        return element.text

@@ -1,6 +1,6 @@
 import allure
 import pytest
-from lesson_10.shop_page import LoginPage, InventoryPage, CartPage, CheckoutPage
+from shop_page import LoginPage, InventoryPage, CartPage, CheckoutPage
 
 
 @allure.feature("Shop")
