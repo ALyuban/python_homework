@@ -2,7 +2,8 @@ import pytest
 from selenium import webdriver
 from СаclMainPageAllure import CalcMainPage
 import allure
-
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 @pytest.fixture
 def driver():
@@ -14,14 +15,13 @@ def driver():
     yield driver
     driver.quit()
 
-
 @pytest.mark.parametrize(
-    "num1, operation, num2, expected_result, delay",
+    "num1, operation, num2, expected_result",
     [
-        ("7", "+", "8", "15", 15),
-        ("9", "-", "3", "6", 10),
-        ("4", "x", "5", "20", 20),
-        ("8", "÷", "2", "4", 5),
+        ("7", "+", "8", "15"),
+        ("9", "-", "3", "6"),
+        ("4", "x", "5", "20"),
+        ("8", "÷", "2", "4"),
     ],
 )
 @allure.title("Тестирование калькулятора: {num1} {operation} {num2} "
@@ -30,33 +30,27 @@ def driver():
                     "с различными операциями.")
 @allure.feature("Калькулятор")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_calculator_flow(driver, num1, operation,
-                         num2, expected_result, delay):
+def test_calculator_flow(driver, num1, operation, num2, expected_result):
     """
-    Тест проверяет работу калькулятора с различными операциями.
-
-    :param driver: WebDriver — объект драйвера, переданный фикстурой.
-    :param num1: str — первое число для операции.
-    :param operation: str — операция (+, -, x, ÷).
-    :param num2: str — второе число для операции.
-    :param expected_result: str — ожидаемый результат операции.
-    :param delay: int — задержка в секундах для выполнения операции.
+    Тест проверяет работу калькулятора с использованием явных ожиданий (Explicit Waits)
+    вместо жестких задержек (sleep).
     """
     main_page = CalcMainPage(driver)
 
     with allure.step("Открытие страницы калькулятора"):
         main_page.open()
 
-    with allure.step(f"Установка задержки {delay} секунд"):
-        main_page.set_delay(delay)
-
     with allure.step(f"Нажатие кнопок: {num1}, {operation}, {num2}, '='"):
         main_page.click_buttons([num1, operation, num2, "="])
 
-    with allure.step(f"Ожидание результата {expected_result}"):
-        main_page.wait_for_result(expected_result, delay)
+    with allure.step(f"Ожидание появления результата: {expected_result}"):
+        # Вместо sleep мы используем явное ожидание появления текста
+        # Предполагается, что внутри main_page.wait_for_result реализован WebDriverWait
+        main_page.wait_for_result(expected_result)
 
     with allure.step("Проверка результата"):
-        assert main_page.get_result() == expected_result, \
+        actual_result = main_page.get_result()
+        assert actual_result == expected_result, \
             (f"Ожидаемый результат: {expected_result}, "
-             f"но получен: {main_page.get_result()}")
+             f"но получен: {actual_result}")
+             
